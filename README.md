@@ -1,29 +1,13 @@
-# FastAPI Application
+# demoproject
 
-## Execution Instructions
+Small FastAPI demo: accepts a JSON body with a single `text` field and returns a SHA-256 checksum and a personalized welcome note for Suganth.
 
-To run the FastAPI application using the Uvicorn web server, follow these steps:
+## Requirements
 
-1. **Install Uvicorn**: If you haven't already, you need to install Uvicorn. You can do this using pip:
-   ```bash
-   pip install uvicorn
-   ```
+- Python 3.8+
+- pip
 
-2. **Navigate to the Project Directory**: Open your terminal and navigate to the directory where your FastAPI application is located.
-   ```bash
-   cd path/to/your/project
-   ```
-
-3. **Run the Application**: Use the following command to start the FastAPI application with Uvicorn:
-   ```bash
-   uvicorn main:app --reload
-   ```
-   Here, `main` is the name of your Python file (without the .py extension) and `app` is the FastAPI instance.
-
-4. **Access the Application**: Once the server is running, you can access the application by navigating to `http://127.0.0.1:8000` in your web browser.
-
-5. **API Documentation**: FastAPI automatically generates API documentation. You can access it at:
-   - Swagger UI: `http://127.0.0.1:8000/docs`
-   - Redoc: `http://127.0.0.1:8000/redoc`
-
-This documentation provides a basic understanding of how to execute the FastAPI application using Uvicorn. Happy coding!
+Install dependencies:
+```bash
+python -m pip install --upgrade pip
+pip install fastapi uvicorn pytest
