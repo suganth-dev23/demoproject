@@ -1,28 +1,40 @@
-import json
-import pytest
+# name=test_main.py
+import hashlib
 from fastapi.testclient import TestClient
-from your_fastapi_app import app  # Import your FastAPI app here
+from main import app
 
-def test_generate_endpoint():
-    client = TestClient(app)
+client = TestClient(app)
 
-    # Test case for valid input
-    response = client.post("/generate", json={"input": "valid input"})
+
+def test_generate_valid_text():
+    payload = {"text": "Hello, Suganth!"}
+    expected_checksum = hashlib.sha256(payload["text"].encode("utf-8")).hexdigest()
+
+    response = client.post("/generate", json=payload)
     assert response.status_code == 200
-    assert "expected_output_key" in response.json()  # Check if the expected key is in the response
 
-    # Test case for invalid input
-    response = client.post("/generate", json={"input": ""})  # Test with empty input
-    assert response.status_code == 400  # Assuming 400 for bad request
-    assert "detail" in response.json()  # Check if an error detail is returned
+    data = response.json()
+    # response fields
+    assert data["checksum"] == expected_checksum
+    assert data["text_length"] == len(payload["text"])
+    assert data["welcome_note"].startswith("Welcome Suganth")
+    assert "timestamp" in data
 
-    # Test case for missing input
-    response = client.post("/generate")  # Test with no input
-    assert response.status_code == 422  # Unprocessable Entity for missing input
 
-    # Test case for edge case
-    response = client.post("/generate", json={"input": "edge case input"})
+def test_generate_empty_text():
+    payload = {"text": ""}
+    expected_checksum = hashlib.sha256(b"").hexdigest()
+
+    response = client.post("/generate", json=payload)
     assert response.status_code == 200
-    assert "expected_output_key" in response.json()  
-    
-    # Add more test cases as necessary
+
+    data = response.json()
+    assert data["checksum"] == expected_checksum
+    assert data["text_length"] == 0
+    assert "Welcome Suganth" in data["welcome_note"]
+
+
+def test_generate_missing_field_returns_422():
+    # Missing required field should produce 422 Unprocessable Entity
+    response = client.post("/generate", json={})
+    assert response.status_code == 422
